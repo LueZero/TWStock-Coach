@@ -1,0 +1,469 @@
+.coach-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 3px 0;
+  padding: 10px;
+  border-radius: 9px;
+  font: 500 14px/1.35 system-ui;
+  color: inherit;
+  text-decoration: none;
+}
+.coach-nav:hover,
+.coach-nav[aria-current] {
+  background: #408ff41c;
+  color: #4287dc;
+}
+.coach {
+  --weak: #73859a;
+  --line: #869fb336;
+  --ink: #152940;
+  --blue: #276ce2;
+  --box: #fff;
+  --soft: #eef4fc;
+  --bg: #f4f7fb;
+  color: var(--ink);
+  background: var(--bg);
+  min-height: 100%;
+  padding: clamp(14px, 2.1vw, 34px);
+  font:
+    14px/1.55 Inter,
+    "Microsoft JhengHei",
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.dark .coach {
+  --weak: #9aaec4;
+  --line: #91b8de29;
+  --blue: #76b5ff;
+  --bg: #0c1421;
+  --box: #131f30;
+  --ink: #e6eef9;
+  --soft: #213148;
+}
+.coach header,
+.coach-title,
+.coach-row,
+.chart-note,
+.chart-legend,
+.coach .markets button > span,
+.signals dl div,
+.coach-pop button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.coach h1,
+.coach h2,
+.coach h3 {
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0;
+  letter-spacing: 0.015em;
+}
+.coach h1 {
+  font-size: 24px;
+}
+.coach h2 {
+  font-size: 23px;
+  margin: 6px 0;
+}
+.coach h3 {
+  font-size: 17px;
+}
+.coach h2 span {
+  margin-left: 10px;
+  font-weight: 520;
+}
+.coach h2 strong {
+  font-size: 16px;
+}
+.coach small,
+.coach .chart-note,
+.coach .chart-legend,
+.coach p {
+  color: var(--weak);
+}
+.coach small,
+.coach .chart-note {
+  font-size: 12px;
+}
+.coach p {
+  margin: 12px 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.coach header small {
+  letter-spacing: 0.12em;
+  font-size: 10px;
+  font-weight: 750;
+  color: var(--blue);
+}
+.coach header {
+  margin-bottom: 22px;
+  gap: 16px;
+}
+.coach header > div:first-child {
+  margin-right: auto;
+}
+.coach button:not(:disabled),
+.coach select,
+.coach summary {
+  cursor: pointer;
+}
+.coach button:disabled {
+  cursor: default;
+}
+.coach button:focus-visible,
+.coach input:focus,
+.coach select:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.coach input,
+.coach select,
+.coach-btn,
+.coach-agent,
+.symbol-search,
+.seg {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  background: var(--box);
+  border-radius: 9px;
+  color: var(--ink);
+}
+.coach input[type="number"] {
+  width: 108px;
+}
+.coach-agent,
+.coach-btn,
+.symbol-search,
+.seg,
+.coach .solid {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+.coach button.coach-agent {
+  width: auto;
+  min-width: 90px;
+  height: 38px;
+  background: var(--soft);
+  color: var(--blue);
+  padding: 4px 12px;
+  font-weight: 650;
+}
+.coach .solid {
+  border-radius: 8px;
+  padding: 9px 14px;
+  color: white;
+  background: #286de0;
+  font-weight: 600;
+}
+.coach .solid:hover {
+  background: #1e5bc1;
+}
+.coach .symbol-search {
+  position: relative;
+  width: min(310px, 32%);
+  color: var(--weak);
+}
+.coach .symbol-search input {
+  min-width: 0;
+  width: 100%;
+  border: none;
+  outline: none;
+  padding: 0;
+}
+.coach .symbol-search:focus-within {
+  border-color: var(--blue);
+}
+.coach .coach-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: max(100%, 260px);
+  box-shadow: 0 12px 42px #132d5633;
+  border-radius: 10px;
+  z-index: 20;
+  padding: 10px;
+  background: var(--box);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.coach-pop button {
+  width: 100%;
+  padding: 9px;
+  border-radius: 6px;
+}
+.coach-pop button:hover,
+.coach-table tr:hover,
+.coach-btn:hover {
+  background: var(--soft);
+}
+.markets {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.markets button,
+.coach-panel {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--box);
+  border-radius: 14px;
+  padding: 18px;
+  text-align: left;
+  box-shadow: 0 3px 7px #18345404;
+}
+.coach .markets button {
+  padding: 12px 14px;
+}
+.markets button:not(:disabled):hover {
+  border-color: var(--blue);
+}
+.coach .markets button > span {
+  gap: 2px;
+  font-size: 13px;
+  color: var(--weak);
+}
+.markets b,
+.stock-facts b {
+  display: block;
+  margin: 4px 0 0;
+  font-size: 19px;
+  font-weight: 630;
+  letter-spacing: -0.02em;
+}
+.markets svg {
+  width: 100%;
+  height: 31px;
+  margin-top: 4px;
+}
+.coach .markets.wide {
+  grid-template-columns: repeat(3, 1fr);
+}
+.markets.wide svg {
+  height: 105px;
+  margin-top: 14px;
+}
+.markets.wide b {
+  font-size: 25px;
+}
+.coach .rise {
+  color: #e4535e;
+}
+.coach .fall {
+  color: #09a382;
+}
+.coach .vol {
+  color: #c68d30;
+}
+.coach-title {
+  margin: 14px 0;
+}
+.coach-row {
+  justify-content: flex-start;
+  gap: 10px;
+}
+.coach form {
+  margin: 18px 0;
+}
+.coach .seg {
+  padding: 3px;
+  gap: 1px;
+}
+.seg button {
+  padding: 5px 10px;
+  border-radius: 7px;
+  color: var(--weak);
+}
+.seg button[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--blue);
+  font-weight: 650;
+}
+.study {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(235px, 24%);
+  gap: 15px;
+  margin-bottom: 12px;
+}
+.signals dl div {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.signals dt {
+  color: var(--weak);
+}
+.signals dd {
+  font-weight: 600;
+}
+.signals .solid {
+  width: 100%;
+}
+.chart-legend {
+  font-size: 13px;
+  margin: 11px 0;
+  gap: 6px;
+}
+.chart-legend button {
+  margin-right: 13px;
+  font-weight: 620;
+}
+.chart-legend button[aria-pressed="false"] {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+.coach-plot {
+  height: clamp(285px, 40vh, 560px);
+  width: 100%;
+}
+.chart-note {
+  margin-top: 8px;
+  gap: 2px;
+}
+.coach-empty {
+  padding: 24px;
+  color: var(--weak);
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  min-height: 118px;
+}
+.coach-empty button,
+.coach-config,
+.coach-table button,
+.coach summary {
+  color: var(--blue);
+}
+.coach summary {
+  margin-top: 12px;
+}
+.coach-table {
+  overflow: auto;
+}
+.coach table {
+  border-collapse: collapse;
+  width: 100%;
+  white-space: nowrap;
+}
+.coach td,
+.coach th {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.coach th {
+  font-size: 13px;
+  color: var(--weak);
+  background: var(--soft);
+}
+.coach td:first-child,
+.coach th:first-child {
+  text-align: left;
+}
+.stock-facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  background: var(--soft);
+  padding: 15px;
+  border-radius: 9px;
+}
+@container (max-width:970px) {
+  .markets {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .study {
+    grid-template-columns: 1fr;
+  }
+  .coach .markets:not(.wide) svg {
+    display: none;
+  }
+  .markets b {
+    display: inline-block;
+    margin-right: 8px;
+  }
+  .coach .markets button {
+    padding: 10px;
+  }
+  .coach .coach-title {
+    gap: 5px;
+  }
+  .coach .coach-plot {
+    height: 340px;
+  }
+}
+@container (max-width:680px) {
+  .coach header {
+    gap: 8px;
+  }
+  .coach header .symbol-search {
+    order: 5;
+    width: 100%;
+  }
+  .coach .markets,
+  .coach .markets.wide,
+  .stock-facts {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .coach h1 {
+    font-size: 19px;
+  }
+  .coach h2 {
+    font-size: 20px;
+  }
+  .coach .seg button {
+    padding: 5px 7px;
+  }
+  .coach .coach-panel {
+    padding: 12px;
+  }
+  .coach .markets b {
+    font-size: 16px;
+  }
+  .coach .markets strong {
+    font-size: 12px;
+  }
+  .coach .coach-plot {
+    height: 290px;
+  }
+  .coach header small {
+    font-size: 9px;
+  }
+  .coach .markets button > span {
+    font-size: 12px;
+  }
+  .coach .coach-pop {
+    left: 0;
+  }
+}
+
+@container (max-width: 460px) {
+  .coach header {
+    gap: 6px;
+  }
+  .coach header .coach-config {
+    font-size: 12px;
+  }
+  .coach button.coach-agent {
+    min-width: 76px;
+    padding: 4px 6px;
+  }
+  .coach header small {
+    letter-spacing: 0;
+  }
+  .coach h1 {
+    font-size: 18px;
+  }
+}

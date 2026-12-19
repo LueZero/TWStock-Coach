@@ -284,13 +284,12 @@ export async function research(stock: Selection) {
   ]);
   const { bars, ...meta } = data;
   const rows = inRange(enrich(bars), stock.period);
+  const listing = catalog.find((x) => x.symbol === stock.symbol);
   return {
     ...meta,
     ...stock,
-    name:
-      catalog.find((x) => x.symbol === stock.symbol)?.name ??
-      meta.name ??
-      stock.symbol,
+    ...(listing ? { listing } : {}),
+    name: listing?.name ?? meta.name ?? stock.symbol,
     rows,
     ...summarize(rows),
     basis:
@@ -311,10 +310,22 @@ export function globalMarkets() {
       try {
         const { bars, quoteTime, receivedAt } = await chart(code, "3mo");
         const r = bars.at(-1)!;
+        const completed = code === "^TWII" ? bars.filter((b) => b.final) : [];
+        const last = completed.at(-1),
+          prev = completed.at(-2);
+        const benchmark =
+          last && prev
+            ? {
+                date: last.date,
+                previousDate: prev.date,
+                change: 100 * (last.close / prev.close - 1),
+              }
+            : undefined;
         return {
           code,
           name,
           context,
+          benchmark,
           date: r.date,
           price: r.close,
           change: 100 * (r.close / bars.at(-2)!.close - 1),

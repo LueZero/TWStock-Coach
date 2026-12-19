@@ -1,3 +1,5 @@
+import { signal } from "../../shared/backtest";
+export { simulate } from "../../shared/backtest";
 import type { Bar, Selection } from "../../shared/market";
 
 export function enrich(rows: Bar[]) {
@@ -28,18 +30,8 @@ export function enrich(rows: Bar[]) {
 }
 export type Row = ReturnType<typeof enrich>[number];
 export function cross(a: Row, b: Row) {
-  if (
-    a.ma5 === null ||
-    a.ma20 === null ||
-    b.ma5 === null ||
-    b.ma20 === null ||
-    !a.final ||
-    !b.final
-  )
-    return null;
-  if (a.ma5 <= a.ma20 && b.ma5 > b.ma20) return "黃金交叉";
-  if (a.ma5 >= a.ma20 && b.ma5 < b.ma20) return "死亡交叉";
-  return null;
+  const side = signal(a, b, "ma5");
+  return side === "買入" ? "黃金交叉" : side === "賣出" ? "死亡交叉" : null;
 }
 export function inRange(rows: Row[], period: Selection["period"]) {
   const end = rows.at(-1);
@@ -90,63 +82,5 @@ export function summarize(rows: Row[]) {
         : null,
     change:
       latest && previous ? 100 * (latest.close / previous.close - 1) : null,
-  };
-}
-
-// Signal at completed close, execution at the next recorded open. No liquidation on the last bar.
-export function simulate(input: Row[], buyBps: number, sellBps: number) {
-  const rows = input.filter((b) => b.final);
-  if (rows.length < 3 || rows[0]!.ma20 === null)
-    throw new Error("完整日線或均線暖機資料不足");
-  let cash = 1,
-    shares = 0,
-    peak = 1,
-    drawdown = 0;
-  const trades: {
-    date: string;
-    price: number;
-    side: string;
-    signalDate: string;
-  }[] = [];
-  const curve = rows.map((r, i) => {
-    const signal = i >= 2 ? cross(rows[i - 2]!, rows[i - 1]!) : null;
-    if (signal === "黃金交叉" && cash > 0) {
-      shares = cash / (r.open * (1 + buyBps / 10000));
-      cash = 0;
-      trades.push({
-        date: r.date,
-        price: r.open,
-        side: "買入",
-        signalDate: rows[i - 1]!.date,
-      });
-    } else if (signal === "死亡交叉" && shares > 0) {
-      cash = shares * r.open * (1 - sellBps / 10000);
-      shares = 0;
-      trades.push({
-        date: r.date,
-        price: r.open,
-        side: "賣出",
-        signalDate: rows[i - 1]!.date,
-      });
-    }
-    const value = cash + shares * r.close;
-    peak = Math.max(value, peak);
-    drawdown = Math.min(drawdown, value / peak - 1);
-    return { date: r.date, value: (value - 1) * 100 };
-  });
-  return {
-    curve,
-    trades,
-    holding: shares > 0,
-    total: curve.at(-1)!.value,
-    maxDrawdown: 100 * drawdown,
-    benchmark:
-      100 * (rows.at(-1)!.close / (rows[0]!.open * (1 + buyBps / 10000)) - 1),
-    start: rows[0]!.date,
-    end: rows.at(-1)!.date,
-    buyBps,
-    sellBps,
-    assumptions:
-      "區間起始空手，僅交易區間內新交叉，次一有資料的開盤成交。允許小數股，期末依收盤市值計，未模擬滑價、停牌或漲跌停限制。採來源日線，不含現金股息。",
   };
 }

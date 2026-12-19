@@ -1,0 +1,326 @@
+.brief {
+  --sub: color-mix(in srgb, var(--ink) 62%, var(--box));
+  --teal: #00756b;
+  display: grid;
+  gap: 15px;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1480px;
+  margin: auto;
+  line-height: 1.6;
+}
+.dark .brief {
+  --teal: #6cdccb;
+}
+.brief :is(p, small) {
+  color: var(--sub);
+}
+.brief small {
+  font-size: 13px;
+}
+.brief .coach-panel {
+  padding: clamp(15px, 2cqw, 26px);
+}
+.brief-line,
+.brief-tools,
+.brief-name,
+.brief-price,
+.brief-next h3,
+.brief-next button,
+.brief-alert summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.brief-tools .coach-row {
+  flex: 1;
+  gap: 8px;
+}
+.brief-tools .seg {
+  margin-left: auto;
+}
+.brief-tools .coach-btn,
+.brief-evidence .coach-btn {
+  padding: 7px 11px;
+}
+.brief-line {
+  justify-content: space-between;
+}
+.brief-name {
+  font-size: 19px;
+}
+.brief-name span {
+  font-size: 14px;
+  color: var(--teal);
+  font-weight: 650;
+}
+.brief-lead {
+  margin: 6px 0 4px;
+  align-items: baseline;
+}
+.brief-lead h2 {
+  font-size: clamp(22px, 2.55cqw, 33px);
+  text-wrap: balance;
+  line-height: 1.38;
+  margin: 0;
+}
+.coach .brief-lead h2 span {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0;
+  font-weight: inherit;
+}
+.brief-top p {
+  text-wrap: pretty;
+}
+.brief-price {
+  font-size: clamp(25px, 2.7cqw, 34px);
+  line-height: 1.25;
+  align-items: baseline;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.brief-price strong {
+  font-size: 18px;
+}
+.brief-top > p {
+  margin: 6px 0;
+  font-size: 16px;
+}
+.brief-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.brief-stats > div + div {
+  padding-left: 2.4cqw;
+  border-left: 1px solid var(--line);
+}
+.brief-stats b {
+  display: block;
+  font-size: clamp(16px, 1.7cqw, 20px);
+}
+.brief-alert {
+  margin-top: 12px;
+  line-height: 1.55;
+}
+.brief-alert summary {
+  color: #835411;
+  background: #ffefcc80;
+  margin: 0;
+  width: fit-content;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 6px 9px;
+  gap: 7px;
+  font-size: 13px;
+}
+.dark .brief-alert summary {
+  color: #ffcb7a;
+  background: #d28c3024;
+}
+.brief-alert ul {
+  list-style: disc;
+  padding: 10px 8px 0 24px;
+  color: var(--sub);
+}
+.brief-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(285px, 1fr);
+  gap: 15px;
+}
+.brief .coach-plot {
+  height: clamp(230px, 22cqw, 330px);
+}
+.brief .chart-note {
+  color: var(--sub);
+}
+.brief .close-key {
+  justify-content: start;
+  color: var(--sub);
+  gap: 14px;
+  min-height: 24px;
+}
+.close-key b:before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+  width: 15px;
+  border-top: 3px solid #1798a6;
+}
+.close-key b + b:before {
+  border-top: 2px dashed #d79736;
+}
+.brief .brief-next {
+  background: linear-gradient(135deg, #113b50, #112943);
+  color: #f7fbff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 15px;
+  border: 0;
+}
+.brief-next h3 {
+  color: #92ead2;
+  font-size: 19px;
+}
+.brief-next b {
+  font-size: 16px;
+}
+.brief-next p {
+  color: #d5e2eb;
+  margin: 5px 0 0;
+  font-size: 15px;
+}
+.brief-next div + div {
+  padding-top: 15px;
+  border-top: 1px solid #ffffff25;
+}
+.brief-next button {
+  justify-content: space-between;
+  width: 100%;
+  padding: 9px 13px;
+  background: #ffffff12;
+  border: 1px solid #ffffff36;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.brief-next button:hover {
+  background: #ffffff25;
+}
+.brief-evidence summary {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 90px 1fr auto 18px;
+  gap: 14px;
+  font-size: 15px;
+  color: var(--ink);
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+.brief-evidence strong {
+  color: var(--teal);
+}
+.brief summary::-webkit-details-marker {
+  display: none;
+}
+.brief details[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.brief-evidence details div {
+  background: var(--soft);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+}
+.brief-evidence details p {
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+.brief-tech {
+  padding-top: 10px;
+}
+@container (max-width:880px) {
+  .brief-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .brief-tools .seg {
+    margin-left: 0;
+  }
+  .brief-tools {
+    align-items: flex-end;
+  }
+  .brief .coach-plot {
+    height: 280px;
+  }
+  .brief .brief-next {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .brief-next h3,
+  .brief-next button {
+    grid-column: 1/-1;
+  }
+  .brief-next div + div {
+    padding: 0;
+    border: none;
+  }
+}
+@container (max-width:650px) {
+  .brief,
+  .brief-grid {
+    gap: 11px;
+  }
+  .brief-tools,
+  .brief-tools .coach-row {
+    gap: 6px;
+  }
+  .brief-tools .coach-row {
+    display: contents;
+  }
+  .brief :is(.coach-btn, .seg button) {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  .brief .brief-next {
+    display: flex;
+  }
+  .brief-next div + div {
+    padding-top: 12px;
+    border-top: 1px solid #ffffff25;
+  }
+  .brief-alert summary {
+    flex-wrap: nowrap;
+  }
+  .brief-alert svg {
+    flex: none;
+  }
+  .brief-alert summary span {
+    display: none;
+  }
+  .brief-stats {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .brief-stats > div,
+  .brief-stats > div + div {
+    border: none;
+    padding: 0;
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .brief .coach-plot {
+    height: 220px;
+  }
+  .brief .close-key {
+    gap: 6px 10px;
+  }
+  .brief-evidence summary {
+    grid-template-columns: auto 1fr 18px;
+    gap: 4px 8px;
+  }
+  .brief-evidence summary span {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .brief-evidence small {
+    text-align: right;
+    font-size: 12px;
+  }
+  .brief-evidence .coach-row {
+    gap: 6px;
+  }
+  .brief-line {
+    gap: 6px;
+  }
+  .brief-lead {
+    margin-top: 10px;
+  }
+}

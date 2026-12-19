@@ -1,19 +1,25 @@
 import { useActionQuery } from "@agent-native/core/client/hooks";
 import { AgentToggleButton } from "@agent-native/toolkit/app/chat";
+import { strategyParams } from "@shared/backtest";
+import type { Checkup } from "@shared/checkup";
 import {
   currentView,
   screens,
   type Screen,
   type Selection,
 } from "@shared/market";
-import { IconArrowUpRight, IconRefresh, IconStar } from "@tabler/icons-react";
+import { IconStar } from "@tabler/icons-react";
 import { Link, useSearchParams } from "react-router";
 
+import { usageUrl } from "@/lib/subscription-limit";
+
 import type { Research } from "../../../server/stock/sources";
-import { Chart } from "./Chart";
+import { Company } from "./Company";
 import { State, fmt, tone, pct, defaults, type Open } from "./display";
+import { IntradayPage } from "./Intraday";
 import { Investments } from "./Investments";
 import { Explorer, World, Search } from "./Markets";
+import { Overview } from "./Overview";
 import { Strategy } from "./Strategy";
 function Stock({
   stock,
@@ -34,13 +40,23 @@ function Stock({
       refetchInterval: 120000,
     },
   );
+  const report = useActionQuery<Checkup>(
+    "stock-checkup",
+    { ...stock },
+    {
+      ...defaults,
+      method: "POST",
+      enabled: screen === "overview",
+      retry: false,
+      refetchInterval: 120000,
+    },
+  );
   if (screen === "positions") return <Investments stock={stock} open={open} />;
   const d = query.data;
-  if (!d) return <State query={query} />;
-  const last = d.confirmed;
-  return (
+  if (!d && screen === "strategy") return <State query={query} />;
+  const links = (
     <>
-      <div className="coach-title">
+      {screen === "strategy" && d && (
         <div>
           <small>
             {stock.market === "TWSE" ? "上市" : "上櫃"}　{stock.symbol}　/　
@@ -51,93 +67,64 @@ function Stock({
             <strong className={tone(d.change)}>{pct(d.change)}</strong>
           </h2>
         </div>
-        <div className="coach-row">
-          <button className="coach-btn" onClick={() => open({}, "positions")}>
-            <IconStar size={16} />
-            自選與持股
-          </button>
-          <div className="seg">
-            {(["1m", "3m", "6m", "1y", "2y"] as const).map((p, i) => (
-              <button
-                key={p}
-                aria-pressed={p === stock.period}
-                onClick={() => open({ period: p }, screen)}
-              >
-                {["1月", "3月", "6月", "1年", "2年"][i]}
-              </button>
-            ))}
-          </div>
+      )}
+      <div className="coach-row">
+        <button className="coach-btn" onClick={() => open({}, "intraday")}>
+          分 K 與五檔
+        </button>
+        <button className="coach-btn" onClick={() => open({}, "company")}>
+          財務與籌碼
+        </button>
+        <Link
+          className="coach-btn"
+          to={
+            "/home?" +
+            new URLSearchParams({
+              ...stock,
+              tab: "company",
+              report: "checkup",
+            })
+          }
+        >
+          綜合健診
+        </Link>
+        <button className="coach-btn" onClick={() => open({}, "positions")}>
+          <IconStar size={16} />
+          自選與持股
+        </button>
+        <div className="seg">
+          {(["1m", "3m", "6m", "1y", "2y"] as const).map((p, i) => (
+            <button
+              key={p}
+              aria-pressed={p === stock.period}
+              onClick={() => open({ period: p }, screen)}
+            >
+              {["1月", "3月", "6月", "1年", "2年"][i]}
+            </button>
+          ))}
         </div>
       </div>
+    </>
+  );
+  if (screen === "overview")
+    return (
+      <Overview
+        key={stock.market + stock.symbol + stock.period}
+        stock={stock}
+        daily={query}
+        report={report}
+        open={open}
+        links={links}
+      />
+    );
+  return (
+    <>
+      {" "}
+      <div className="coach-title">{links}</div>
       {query.isError && (
         <p role="alert">更新失敗，目前仍為上次成功取得的資料。</p>
       )}
-      {screen === "strategy" ? (
-        <Strategy data={d} stock={stock} />
-      ) : (
-        <>
-          <div className="study">
-            <section className="coach-panel candles">
-              <div className="coach-row">
-                <h3>日 K 走勢</h3>
-                <small>
-                  {d.rows[0]?.date} — {d.latest?.date}
-                </small>
-                <button
-                  title="重新查詢"
-                  aria-label="重新查詢"
-                  disabled={query.isFetching}
-                  onClick={() => query.refetch()}
-                >
-                  <IconRefresh size={16} />
-                </button>
-              </div>
-              <Chart data={d} />
-            </section>
-            <aside className="coach-panel signals">
-              <small>完成日線　{last?.date ?? "—"}</small>
-              <h2>{d.trend}</h2>
-              <p>
-                {d.trend === "多頭排列"
-                  ? "短期均價高於中長期。先看成交量與回檔，這個排列無法保證續漲。"
-                  : d.trend === "空頭排列"
-                    ? "短期均價低於中長期。留意反彈能否重新站上月線。"
-                    : "短、中、長期均價未形成一致方向，或樣本不足。"}{" "}
-              </p>
-              <dl>
-                {[
-                  ["20 日均價", fmt(last?.ma20)],
-                  ["RSI 14", fmt(last?.rsi)],
-                  ["20 日高點", fmt(d.range20?.high)],
-                  ["20 日低點", fmt(d.range20?.low)],
-                  ["成交股數", fmt(last?.volume, 0)],
-                ].map(([k, v]) => (
-                  <div key={k}>
-                    <dt>{k}</dt>
-                    <dd>{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p>
-                {d.events.length
-                  ? d.events[d.events.length - 1]?.date +
-                    " · " +
-                    d.events[d.events.length - 1]?.signal
-                  : "區間內無已確認交叉"}
-              </p>
-              <button className="solid" onClick={() => open({}, "strategy")}>
-                驗證交叉策略 <IconArrowUpRight size={16} />
-              </button>
-            </aside>
-          </div>
-          <small>
-            {d.source} · {d.basis}　接收{" "}
-            {new Date(d.receivedAt).toLocaleString("zh-TW", {
-              timeZone: "Asia/Taipei",
-            })}
-          </small>
-        </>
-      )}
+      {d && <Strategy data={d} stock={stock} />}
     </>
   );
 }
@@ -163,27 +150,48 @@ function SubscriptionLink() {
         : data.reconnectRequired
           ? "重新連接 ChatGPT"
           : data.connected
-            ? "ChatGPT 已連線"
+            ? "ChatGPT 已授權"
             : "連接 ChatGPT";
   return (
-    <Link
-      to={labs ? "/settings/labs" : "/settings/model"}
-      className="coach-config"
-      title={
-        local
-          ? "執行 pnpm build 和 pnpm local，再從 http://127.0.0.1:8080 進入"
-          : "在實驗室啟用 ChatGPT 方案存取，再到模型設定連接個人訂閱"
-      }
-    >
-      {title}
-    </Link>
+    <div className="coach-row">
+      <Link
+        to={labs ? "/settings/labs" : "/settings/model"}
+        className="coach-config"
+        title={
+          local
+            ? "執行 pnpm build 和 pnpm local，再從 http://127.0.0.1:8080 進入"
+            : data?.connected
+              ? "已完成登入授權，可用額度請至 ChatGPT 用量頁確認"
+              : "在實驗室啟用 ChatGPT 方案存取，再到模型設定連接個人訂閱"
+        }
+      >
+        {title}
+      </Link>
+      {data?.connected && !data.reconnectRequired && (
+        <a
+          className="coach-config"
+          target="_blank"
+          rel="noopener noreferrer"
+          href={usageUrl}
+          aria-label="查看 ChatGPT 用量"
+        >
+          用量 ↗
+        </a>
+      )}
+    </div>
   );
 }
 export default function HomePage() {
   const [params, set] = useSearchParams();
-  const { screen, stock } = currentView(params);
+  const { screen, stock, compare, intraday, history, coverage, strategy } =
+    currentView(params);
   const open: Open = (next, tab = "overview") =>
-    set({ ...stock, ...next, tab });
+    set({
+      ...stock,
+      ...next,
+      tab,
+      ...(tab === "strategy" && strategy ? strategyParams(strategy) : {}),
+    });
   return (
     <div className="coach">
       <header>
@@ -193,12 +201,39 @@ export default function HomePage() {
         </div>
         <Search
           open={(next) =>
-            open(
-              next,
-              screen === "positions" || screen === "strategy"
-                ? screen
-                : "overview",
-            )
+            screen === "company" &&
+            coverage &&
+            (coverage.report !== "holdings" || next.symbol?.startsWith("00"))
+              ? set({ ...stock, ...next, tab: "company", ...coverage })
+              : screen === "company" &&
+                  history &&
+                  (!next.symbol?.startsWith("00") ||
+                    history.section === "flows")
+                ? set({
+                    ...stock,
+                    ...next,
+                    tab: "company",
+                    report: history.section,
+                    quarters: history.quarters,
+                    days: history.days,
+                  })
+                : screen === "intraday" && intraday
+                  ? set({
+                      ...stock,
+                      ...next,
+                      tab: "intraday",
+                      instrument: "stock",
+                      minutes: intraday.minutes,
+                      days: intraday.days,
+                    })
+                  : open(
+                      next,
+                      screen === "company" ||
+                        screen === "positions" ||
+                        screen === "strategy"
+                        ? screen
+                        : "overview",
+                    )
           }
         />
         <SubscriptionLink />
@@ -208,13 +243,44 @@ export default function HomePage() {
           icon={<span>股票助手</span>}
         />
       </header>
-      {(screen === "overview" || screen === "global") && (
-        <World full={screen === "global"} open={open} />
+      {screen === "global" && <World full open={open} />}
+      {screen === "global" && (
+        <div className="coach-row" style={{ marginTop: 14 }}>
+          {(["day", "night"] as const).map((k) => (
+            <button
+              key={k}
+              className="coach-btn"
+              onClick={() => set({ ...stock, tab: "intraday", instrument: k })}
+            >
+              台指期{k === "day" ? "日盤" : "夜盤"}與五檔
+            </button>
+          ))}
+        </div>
       )}
       {screen === "scan" ? (
         <Explorer open={open} />
       ) : screen === "global" ? null : stock ? (
-        <Stock stock={stock} screen={screen} open={open} />
+        screen === "intraday" && intraday ? (
+          <IntradayPage stock={stock} view={intraday} open={open} />
+        ) : screen === "company" ? (
+          <Company
+            view={history ?? null}
+            coverage={coverage ?? null}
+            key={stock.market + stock.symbol}
+            compare={compare}
+            choose={(ids) =>
+              set({
+                ...stock,
+                tab: "company",
+                ...(ids.length ? { compare: ids.join(",") } : {}),
+              })
+            }
+            stock={stock}
+            open={open}
+          />
+        ) : (
+          <Stock stock={stock} screen={screen} open={open} />
+        )
       ) : (
         <p>
           股票代號、市場或區間無效，請重新搜尋。{" "}

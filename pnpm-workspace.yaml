@@ -1,3 +1,6 @@
+patchedDependencies:
+  '@agent-native/core@0.241.1': patches/agent-native-core-0.241.1.patch
+
 allowBuilds:
   tesseract.js: true
   node-pty: true

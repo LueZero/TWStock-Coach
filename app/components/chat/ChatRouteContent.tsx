@@ -1,3 +1,5 @@
+import {SubscriptionLimit} from "./SubscriptionLimit";
+import {isSubscriptionLimit} from "@/lib/subscription-limit";
 import type {
   AgentConnectionRequest,
   AgentKitGuidedAnswer,
@@ -734,6 +736,7 @@ function ChatRunFailure({
     threadId,
     visibleRetryItems,
   ]);
+  if(isSubscriptionLimit(error))return <SubscriptionLimit/>;
   const isFirstMessage = userRequests.length === 1 && !hasRetryForThisRun;
   if (
     isFirstMessage &&

@@ -16,6 +16,8 @@ import { IconActivityHeartbeat as AgentNativeIcon } from "@tabler/icons-react";
 import {
   IconEdit,
   IconWorld,
+  IconChartCandle,
+  IconReportAnalytics,
   IconZoom,
   IconChartLine,
   IconWallet,
@@ -128,6 +130,8 @@ function ResearchNav({ collapsed }: { collapsed: boolean }) {
   const active = params.get("tab") || "overview";
   const links = [
     ["overview", "研究總覽", IconHome],
+    ["intraday", "盤中看盤", IconChartCandle],
+    ["company", "個股研究", IconReportAnalytics],
     ["global", "全球市場", IconWorld],
     ["scan", "台股探索", IconZoom],
     ["strategy", "策略回測", IconChartLine],

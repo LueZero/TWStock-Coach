@@ -1,0 +1,67 @@
+diff --git a/dist/agent/thread-data-builder.js b/dist/agent/thread-data-builder.js
+--- a/dist/agent/thread-data-builder.js
++++ b/dist/agent/thread-data-builder.js
+@@ -3443,7 +3443,12 @@ export function sanitizeThreadDataForPrivateActions(repo, actionNames, relatedRepos = []) {
+     const context = collectPrivateSnapshotContextForRepos([repo, ...relatedRepos], actionNames);
+     if (!context.foundPrivateContent)
+         return repo;
+-    return omitPrivateSnapshotContent(repo, context.runIds, context.messageIds, actionNames);
++    const safe = omitPrivateSnapshotContent(repo, context.runIds, context.messageIds, actionNames);
++    // A redacted suggestion has no safe label or prompt to offer the user.
++    if (Array.isArray(safe?.agentKit?.suggestions)) {
++        safe.agentKit.suggestions = safe.agentKit.suggestions.filter(item => item?.omitFromPersistedHistory !== true);
++    }
++    return safe;
+ }
+ export function mergeThreadDataForClientSave(existingRepo, incomingRepo, options = {}) {
+     const preserveExistingQueuedMessages = options.preserveExistingQueuedMessages ?? true;
+diff --git a/dist/client/chat/agentkit-agent-native.js b/dist/client/chat/agentkit-agent-native.js
+--- a/dist/client/chat/agentkit-agent-native.js
++++ b/dist/client/chat/agentkit-agent-native.js
+@@ -1471,6 +1471,13 @@ function storedRepository(stored) {
+     if (!repository) {
+         throw new TypeError("Agent chat threadData must contain an object.");
+     }
++    // Old private turns can contain identity-only follow-ups. Never reconstruct
++    // labels from prompts. Keep the protocol checks on the rest of the thread.
++    const kit = asRecord(repository.agentKit);
++    if (Array.isArray(kit?.suggestions)) {
++        kit.suggestions = kit.suggestions.filter(item => item?.omitFromPersistedHistory !== true &&
++            typeof item?.label === "string" && item.label.trim().length > 0);
++    }
+     return repository;
+ }
+ function persistedError(value) {
+diff --git a/dist/agent/engine/chatgpt-subscription-engine.js b/dist/agent/engine/chatgpt-subscription-engine.js
+--- a/dist/agent/engine/chatgpt-subscription-engine.js
++++ b/dist/agent/engine/chatgpt-subscription-engine.js
+@@ -176,6 +176,17 @@ export function createChatGPTSubscriptionFetch(email) {
+         });
+         await markUnauthorized(email, response);
++        // A subscription cap cannot be resolved by SDK retries or a token refresh.
++        // Preserve all other 429 responses for ordinary provider backoff.
++        if (response.status === 429) {
++            const body = await response.clone().json().catch(() => null);
++            const reason = body?.error ?? body;
++            const code = "subscription_sharing_usage_limit_exceeded";
++            if (reason?.code === code || (!reason?.code && /reached their Subscription Sharing usage limit/i.test(reason?.message ?? ""))) {
++                const message = "ChatGPT 訂閱分享用量已達上限，請查看 ChatGPT 用量並等額度恢復後再送出。";
++                throw Object.assign(new Error(message + " (" + code + ")"), { code, isRetryable: false });
++            }
++        }
+         return response;
+     };
+ }
+ export function createChatGPTSubscriptionEngine(config = {}) {
+diff --git a/dist/agent/engine/error-detail.js b/dist/agent/engine/error-detail.js
+--- a/dist/agent/engine/error-detail.js
++++ b/dist/agent/engine/error-detail.js
+@@ -351,6 +351,8 @@ export function classifyTerminalErrorCode(message) {
+     if (!message)
+         return undefined;
+     const msg = message.toLowerCase();
++    if (msg.includes("subscription_sharing_usage_limit_exceeded"))
++        return "subscription_sharing_usage_limit_exceeded";
+     if (isProviderConnectionErrorMessage(msg))
+         return "provider_network_error";
+     if (msg.includes("overloaded") || /\b529\b/.test(msg)) {

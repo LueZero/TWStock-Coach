@@ -20,16 +20,8 @@ import { State, defaults, tone, pct } from "./display";
 const stamp = (s: string) =>
   taipei(Date.parse(s)).slice(0, 19).replace("T", " ");
 export function download(data: Checkup, format: "md" | "json") {
-  const file = new Blob(
-    [format === "json" ? JSON.stringify(data, null, 2) : reportMarkdown(data)],
-    {
-      type:
-        format === "json" ? "application/json" : "text/markdown;charset=utf-8",
-    },
-  );
-  const anchor = document.createElement("a");
-  anchor.href = URL.createObjectURL(file);
-  anchor.download =
+  const { reviewDays: _, ...snapshot } = data;
+  const name =
     [
       data.market,
       data.symbol,
@@ -38,6 +30,18 @@ export function download(data: Checkup, format: "md" | "json") {
     ].join("_") +
     "." +
     format;
+  downloadText(
+    format === "json"
+      ? JSON.stringify(snapshot, null, 2)
+      : reportMarkdown(data),
+    name,
+    format === "json" ? "application/json" : "text/markdown;charset=utf-8",
+  );
+}
+export function downloadText(content: string, name: string, type: string) {
+  const anchor = document.createElement("a");
+  anchor.href = URL.createObjectURL(new Blob([content], { type }));
+  anchor.download = name;
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
 }

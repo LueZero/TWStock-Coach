@@ -452,16 +452,50 @@ try {
       });
       await ui.locator(".candles canvas").first().waitFor();
       await ui.locator(".brief .close-key").waitFor();
-      await ui.getByRole("button", {name:"日 K 與指標", exact:true}).click();
+      await ui
+        .getByRole("button", { name: "日 K 與指標", exact: true })
+        .click();
       await ui.locator(".candles .chart-legend button").first().waitFor();
-      await ui.getByRole("button", {name:"收盤與月線", exact:true}).click();
-      await ui.locator(".brief-evidence").getByText("持有部位",{exact:true}).waitFor();
-      assert.equal(await ui.locator(".brief-evidence").getByText("營收成長",{exact:true}).count(),0);
+      await ui.getByRole("button", { name: "收盤與月線", exact: true }).click();
+      await ui
+        .locator(".brief-evidence")
+        .getByText("持有部位", { exact: true })
+        .waitFor();
+      assert.equal(
+        await ui
+          .locator(".brief-evidence")
+          .getByText("營收成長", { exact: true })
+          .count(),
+        0,
+      );
       await ui.locator(".brief-evidence summary").first().click();
       await ui.locator(".brief-evidence details[open]").first().waitFor();
-      const [overviewDownload]=await Promise.all([ui.waitForEvent("download"),ui.getByRole("button",{name:"下載報告",exact:true}).click()]);
+      const [overviewDownload] = await Promise.all([
+        ui.waitForEvent("download"),
+        ui.getByRole("button", { name: "下載報告", exact: true }).click(),
+      ]);
       assert(overviewDownload.suggestedFilename().endsWith(".md"));
       console.log("OK 研究總覽、日線切換、ETF 證據與報告下載");
+      const review = ui.locator(".close-review");
+      await review.getByText("歷史回看", { exact: true }).waitFor();
+      const saveReview = review.getByRole("button", { name: "追蹤這次收盤" });
+      if (await saveReview.isEnabled()) {
+        await saveReview.click();
+        await review.getByText("本次已追蹤").waitFor();
+        await ui.reload({ waitUntil: "domcontentloaded" });
+        await review.getByText("本次已追蹤").waitFor();
+        const [savedReport] = await Promise.all([
+          ui.waitForEvent("download"),
+          review.getByRole("button", { name: "原始報告" }).click(),
+        ]);
+        assert(savedReport.suggestedFilename().includes("00927"));
+        await review.getByRole("button", { name: "移除追蹤" }).click();
+        await review.getByRole("button", { name: "確認移除" }).click();
+        await review.getByText("歷史回看", { exact: true }).waitFor();
+        console.log("OK 本機保存、重載、原始報告與移除");
+      } else {
+        console.log("略過保存，公開資料未通過追蹤條件");
+      }
       await ui.getByRole("link", { name: "連接 ChatGPT" }).waitFor();
       await ui.getByRole("button", { name: "驗證交叉策略" }).click();
       await ui.locator(".sim-plot canvas").first().waitFor();

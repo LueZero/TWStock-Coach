@@ -304,11 +304,15 @@ const indices: [string, string, string][] = [
   ["^SOX", "費城半導體", "半導體產業"],
   ["^VIX", "VIX 波動率", "美股未來約 30 日的預期波動，無漲跌方向"],
 ];
-export function globalMarkets() {
+export function globalMarkets(review = false) {
   return Promise.all(
     indices.map(async ([code, name, context]) => {
       try {
-        const { bars, quoteTime, receivedAt } = await chart(code, "3mo");
+        const withDates = review && code === "^TWII";
+        const { bars, quoteTime, receivedAt } = await chart(
+          code,
+          withDates ? "2y" : "3mo",
+        );
         const r = bars.at(-1)!;
         const completed = code === "^TWII" ? bars.filter((b) => b.final) : [];
         const last = completed.at(-1),
@@ -326,6 +330,9 @@ export function globalMarkets() {
           name,
           context,
           benchmark,
+          reviewDays: withDates
+            ? completed.map(({ date, close }) => ({ date, close }))
+            : undefined,
           date: r.date,
           price: r.close,
           change: 100 * (r.close / bars.at(-2)!.close - 1),

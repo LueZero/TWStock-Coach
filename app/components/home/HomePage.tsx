@@ -42,7 +42,7 @@ function Stock({
   );
   const report = useActionQuery<Checkup>(
     "stock-checkup",
-    { ...stock },
+    { ...stock, review: true },
     {
       ...defaults,
       method: "POST",

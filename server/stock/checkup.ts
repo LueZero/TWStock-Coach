@@ -516,7 +516,7 @@ export function buildCheckup(
       "僅日線統計隨期間切換。股價未計含息還原，除權息可能造成缺口。其他資料各按最新可得日期列示。指數為 Yahoo Finance 當地日行情，可能仍在交易。VIX 衡量預期波動，不指示台股方向。本報告為規則計算，未估計勝率或提供買賣指令。",
   };
 }
-export async function stockCheckup(stock: Selection) {
+export async function stockCheckup(stock: Selection, review = false) {
   const etf = stock.symbol.startsWith("00");
   const [daily, company, fund, flow, recent, world] = await Promise.all([
     research(stock).catch(() => null),
@@ -526,7 +526,21 @@ export async function stockCheckup(stock: Selection) {
     history({ ...stock, section: "flows", days: "5", quarters: "4" }).catch(
       () => null,
     ),
-    globalMarkets().catch(() => null),
+    globalMarkets(review).catch(() => null),
   ]);
-  return buildCheckup(stock, { daily, company, fund, flow, recent, world });
+  const report = buildCheckup(stock, {
+    daily,
+    company,
+    fund,
+    flow,
+    recent,
+    world,
+  });
+  if (review) {
+    const days = world?.find((m) => m.code === "^TWII")?.reviewDays ?? [];
+    report.reviewDays = days.filter(
+      (r) => report.firstDate && r.date >= report.firstDate,
+    );
+  }
+  return report;
 }

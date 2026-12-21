@@ -16,6 +16,7 @@ import { Link } from "react-router";
 import type { Research } from "../../../server/stock/sources";
 import { Chart } from "./Chart";
 import { download } from "./Checkup";
+import { CloseReview } from "./CloseReview";
 import { fmt, pct, tone, State, type Open } from "./display";
 
 type Query<T> = {
@@ -318,6 +319,13 @@ export function Overview({
           </button>
         </aside>
       </div>
+      <CloseReview
+        stock={stock}
+        rows={data?.rows ?? []}
+        report={data ? d : undefined}
+        blocked={mismatch || daily.isError || report.isError}
+        open={open}
+      />
       <section className="coach-panel brief-evidence">
         <div className="brief-line">
           <h3>解讀依據</h3>

@@ -58,6 +58,7 @@ export type Checkup = Snapshot & {
   confirmedDate: string | null;
   count: number;
   brief: Brief | null;
+  reviewDays?: { date: string; close: number }[];
   summary: string;
   watch: string;
   issues: string[];
